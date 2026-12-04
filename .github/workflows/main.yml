@@ -1,0 +1,33 @@
+name: Descompactar projeto
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  descompactar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Descompactar o zip
+        run: |
+          ZIP="XPS-Manager-PWA.zip"
+          test -f "$ZIP" || { echo "Zip não encontrado: $ZIP"; exit 1; }
+          rm -rf /tmp/extraido
+          mkdir /tmp/extraido
+          unzip -q "$ZIP" -d /tmp/extraido \
+            -x "xpsfix/attachments/*" "xpsfix/.vercel/*" "xpsfix/.node_modules.lock"
+          cp -a /tmp/extraido/xpsfix/. .
+          rm -f "$ZIP"
+
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Descompacta projeto XPS Manager (PWA)" || echo "Nada para commitar"
+          git push
