@@ -1,0 +1,13 @@
+XPS Manager — correções desta revisão
+
+1. MIDI Studio: teclado virtual ampliado para 61 teclas reais (36 brancas + 25 pretas), intervalo C2–C7, total de cinco oitavas.
+2. Tela e renderização de vídeo usam C2 como início do teclado.
+3. A destruição/recriação da Activity não fecha mais a porta MIDI USB.
+4. A destruição do serviço não finaliza silenciosamente a gravação; o encerramento normal continua sendo feito pelo comando explícito de parar.
+5. A conexão nativa agora aguarda a resposta assíncrona da permissão/abertura USB antes de atualizar o estado visual.
+
+Limitações que ainda exigem validação no aparelho:
+- O MP4 continua dependendo de WebCodecs. Esta revisão não implementa encoder Android MediaCodec/MediaMuxer; em WebView sem WebCodecs a exportação deve apresentar erro, não gerar arquivo falso.
+- Não foi possível executar typecheck/build neste ambiente: instalação de dependências npm excedeu o tempo limite e os tipos de Node/Vite não ficaram disponíveis.
+- O ZIP contém fontes Android, mas não contém Gradle wrapper/build.gradle; não é possível compilar APK a partir deste pacote isoladamente.
+- A captura MIDI em segundo plano precisa ser validada no modelo Android/teclado real e com a tela bloqueada. O Android pode reservar o dispositivo MIDI para outro app (por exemplo, Moises).

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Classe 08 = armazenamento em massa. Classe 01/subclasse 03 = MIDI USB. -->
+    <usb-device class="8" />
+    <usb-device class="1" subclass="3" />
+</resources>

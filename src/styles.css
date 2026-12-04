@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource/outfit/latin-400.css";
+@import "@fontsource/outfit/latin-500.css";
+@import "@fontsource/outfit/latin-600.css";
+@import "@fontsource/outfit/latin-700.css";
+@import "@fontsource/oswald/latin-500.css";
+@import "@fontsource/oswald/latin-600.css";
+
+@theme {
+  --color-bg: #0d0d0f;
+  --color-surface: #18181c;
+  --color-surface-2: #222228;
+  --color-surface-3: #2c2c34;
+  --color-line: #34343c;
+  --color-fg: #ffffff;
+  --color-muted: #a5a5aa;
+  --color-red: #e52b32;
+  --color-blue: #1685ff;
+  --color-ok: #1f9d55;
+  --color-svz: #1685ff;
+  --color-sf2: #c084fc;
+  --color-svd: #3ddc84;
+  --color-wav: #f0a14a;
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-display: "Oswald", sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-blue) 45%, transparent);
+  }
+}
+
+@utility dock-pad {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+@keyframes xps-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.xps-rise {
+  animation: xps-rise 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xps-rise {
+    animation: none;
+  }
+}

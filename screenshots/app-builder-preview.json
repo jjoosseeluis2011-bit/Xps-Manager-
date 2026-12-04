@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "XPS Manager",
+      "hasCanvas": false,
+      "bodyTextLen": 514,
+      "bodyTextHash": "f7b214c12b8796d4afec105f101985e01928544e292838993d84b4a902a44c7f",
+      "bodyTextPrefix": "XPS Manager Roland XPS-10X · offline Início Arquivos Backups Fer",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "XPS Manager",
+      "hasCanvas": false,
+      "bodyTextLen": 482,
+      "bodyTextHash": "75ef2d3b0e58719c23b101bffbf9209f18cb012f56f0d41405b45509bf2f93e2",
+      "bodyTextPrefix": "XPS Manager Sua biblioteca musical para o Roland XPS-10X Offline",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

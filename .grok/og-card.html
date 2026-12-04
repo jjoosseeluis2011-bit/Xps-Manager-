@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #0D0D0F;
+  }
+  body {
+    font-family: "Liberation Sans Narrow", "Liberation Sans", sans-serif;
+    color: #FFFFFF;
+  }
+  .stage {
+    width: 1200px;
+    height: 630px;
+    position: relative;
+    background:
+      radial-gradient(ellipse 62% 46% at 50% 36%, rgba(229, 43, 50, 0.20), transparent 62%),
+      radial-gradient(ellipse 36% 28% at 78% 78%, rgba(22, 133, 255, 0.14), transparent 70%),
+      #0D0D0F;
+  }
+  .lockup {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    text-align: center;
+  }
+  .xps {
+    font-weight: 700;
+    font-size: 156px;
+    line-height: 0.82;
+    letter-spacing: 0.045em;
+    color: #E52B32;
+    text-indent: 0.045em;
+  }
+  .manager {
+    margin-top: 14px;
+    font-weight: 700;
+    font-size: 46px;
+    letter-spacing: 0.56em;
+    color: #FFFFFF;
+    text-indent: 0.56em;
+    line-height: 1;
+  }
+  .rule {
+    width: 64px;
+    height: 3px;
+    background: #E52B32;
+    margin: 20px auto 14px;
+  }
+  .tag {
+    font-family: "Liberation Sans", sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    letter-spacing: 0.42em;
+    color: #A5A5AA;
+    text-indent: 0.42em;
+  }
+  .deck {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 40px;
+    height: 176px;
+    background: linear-gradient(180deg, #222228 0%, #18181C 38%, #141418 100%);
+    border-radius: 12px;
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .panel {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 22px;
+  }
+  .lcd {
+    width: 168px;
+    height: 42px;
+    border-radius: 4px;
+    background: #0A121C;
+    box-shadow: inset 0 0 0 1px rgba(22, 133, 255, 0.45), 0 0 16px rgba(22, 133, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .lcd span {
+    display: block;
+    height: 3px;
+    background: #1685FF;
+    opacity: 0.85;
+  }
+  .lcd span:nth-child(1) { width: 72%; }
+  .lcd span:nth-child(2) { width: 46%; opacity: 0.55; }
+  .sliders {
+    display: flex;
+    gap: 14px;
+    height: 46px;
+    align-items: flex-end;
+  }
+  .slider {
+    width: 6px;
+    height: 46px;
+    border-radius: 3px;
+    background: #0D0D0F;
+    position: relative;
+  }
+  .slider i {
+    position: absolute;
+    left: -3px;
+    width: 12px;
+    height: 8px;
+    border-radius: 2px;
+    background: #A5A5AA;
+  }
+  .pads {
+    margin-left: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 16px);
+    grid-template-rows: repeat(2, 16px);
+    gap: 6px;
+  }
+  .pads b {
+    display: block;
+    border-radius: 2px;
+    background: #3A1518;
+  }
+  .pads b.on { background: #E52B32; box-shadow: 0 0 8px rgba(229, 43, 50, 0.65); }
+  .keys {
+    position: relative;
+    height: 102px;
+    margin: 0 10px 0;
+    border-top: 2px solid #E52B32;
+    display: flex;
+    background: #0D0D0F;
+  }
+  .white {
+    flex: 1;
+    margin: 0 1px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #E7E7EA 78%, #CFCFD4 100%);
+    border-radius: 0 0 3px 3px;
+  }
+  .blacks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    height: 58px;
+    pointer-events: none;
+  }
+  .black {
+    position: absolute;
+    top: 0;
+    width: 18px;
+    height: 58px;
+    margin-left: -9px;
+    background: linear-gradient(180deg, #2A2A30 0%, #0D0D0F 100%);
+    border-radius: 0 0 2px 2px;
+    box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.45);
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="lockup">
+      <div class="xps">XPS</div>
+      <div class="manager">MANAGER</div>
+      <div class="rule"></div>
+      <div class="tag">XPS-10X FILES</div>
+    </div>
+    <div class="deck">
+      <div class="panel">
+        <div class="lcd" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </div>
+        <div class="sliders" aria-hidden="true">
+          <div class="slider"><i style="bottom: 22px"></i></div>
+          <div class="slider"><i style="bottom: 10px"></i></div>
+          <div class="slider"><i style="bottom: 28px"></i></div>
+          <div class="slider"><i style="bottom: 16px"></i></div>
+        </div>
+        <div class="pads" aria-hidden="true">
+          <b class="on"></b><b></b><b class="on"></b><b></b>
+          <b></b><b class="on"></b><b></b><b class="on"></b>
+        </div>
+      </div>
+      <div class="keys" id="keys"></div>
+    </div>
+  </div>
+  <script>
+    const keys = document.getElementById("keys");
+    const count = 26;
+    for (let i = 0; i < count; i++) {
+      const w = document.createElement("div");
+      w.className = "white";
+      keys.appendChild(w);
+    }
+    const blacks = document.createElement("div");
+    blacks.className = "blacks";
+    const pattern = [0, 1, 3, 4, 5];
+    for (let i = 0; i < count - 1; i++) {
+      if (pattern.includes(i % 7)) {
+        const b = document.createElement("div");
+        b.className = "black";
+        b.style.left = ((i + 1) / count * 100) + "%";
+        blacks.appendChild(b);
+      }
+    }
+    keys.appendChild(blacks);
+  </script>
+</body>
+</html>
