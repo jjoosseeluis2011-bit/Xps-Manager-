@@ -41,7 +41,6 @@ function downloadBlob(blob: Blob, name: string) {
 }
 
 interface ReadyVideo {
-  url: string;
   name: string;
   file: File;
 }
@@ -70,11 +69,6 @@ export function MidiStudio() {
   const rangePlay = useRef(false);
   const active = takes.find((take) => take.id === activeId) ?? null;
 
-  useEffect(() => {
-    return () => {
-      if (readyVideo) URL.revokeObjectURL(readyVideo.url);
-    };
-  }, [readyVideo]);
 
   const shareVideo = async (video: ReadyVideo) => {
     try {
@@ -226,7 +220,7 @@ export function MidiStudio() {
       const file = new File([blob], name, { type: "video/mp4" });
       // A renderização demora e o "gesto" do toque já expirou: por isso não chamamos navigator.share aqui.
       // O vídeo fica pronto e o botão "Baixar MP4" (um toque novo) garante o download.
-      setReadyVideo({ url: URL.createObjectURL(blob), name, file });
+      setReadyVideo({ name, file });
       setMessage("MP4 pronto! Toque em “Baixar MP4” logo abaixo. Ele não tem áudio: sincronize a imagem com a sua gravação no CapCut.");
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Não foi possível gerar o MP4.");
@@ -497,19 +491,19 @@ export function MidiStudio() {
             <button type="button" className="h-11 rounded-2xl bg-surface-2 px-3 text-sm font-semibold" onClick={() => exportMidi(active, true)}>
               MIDI do trecho
             </button>
-            <button type="button" className="h-11 rounded-2xl bg-red px-3 text-sm font-semibold text-white" onClick={() => void exportVideo(active)} disabled={exporting > 0}>
-              {exporting > 0 ? `Vídeo ${Math.round(exporting * 100)}%` : "Exportar MP4"}
-            </button>
+            {readyVideo ? (
+              <button type="button" className="h-11 rounded-2xl bg-blue px-3 text-sm font-semibold text-white" onClick={() => downloadBlob(readyVideo.file, readyVideo.name)}>
+                Baixar MP4
+              </button>
+            ) : (
+              <button type="button" className="h-11 rounded-2xl bg-red px-3 text-sm font-semibold text-white" onClick={() => void exportVideo(active)} disabled={exporting > 0}>
+                {exporting > 0 ? `Vídeo ${Math.round(exporting * 100)}%` : "Exportar MP4"}
+              </button>
+            )}
           </div>
           {readyVideo && (
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3">
-              <a
-                href={readyVideo.url}
-                download={readyVideo.name}
-                className="inline-flex h-11 items-center rounded-2xl bg-blue px-4 text-sm font-semibold text-white"
-              >
-                Baixar MP4
-              </a>
+              
               {typeof navigator !== "undefined" && navigator.canShare?.({ files: [readyVideo.file] }) && (
                 <button type="button" className="h-11 rounded-2xl bg-surface px-4 text-sm font-semibold" onClick={() => void shareVideo(readyVideo)}>
                   Compartilhar (CapCut)
