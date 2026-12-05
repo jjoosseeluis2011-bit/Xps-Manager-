@@ -29,7 +29,12 @@ export interface PaintInput {
   clock: string;
   title: string;
   device: string;
+  /** Altura mínima das teclas brancas em pixels do canvas (útil em telas estreitas). */
+  minKeyHeight?: number;
 }
+
+/** Proporção real de uma tecla branca: altura ≈ 5,6 × largura (como o teclado da referência). */
+const KEY_ASPECT = 5.6;
 
 const WHITES = [0, 2, 4, 5, 7, 9, 11];
 
@@ -86,9 +91,24 @@ export function paintKeyboard(ctx: CanvasRenderingContext2D, w: number, h: numbe
 
   const side = Math.max(72, Math.round(w * 0.15));
   const wellX = pad + side;
-  const wellY = pad + Math.round(h * 0.16);
   const wellW = w - pad * 2 - side - 8;
-  const wellH = h - wellY - pad - Math.round(h * 0.08);
+  const innerPad = 10;
+  const kx = wellX + innerPad;
+  const kw = wellW - innerPad * 2;
+  // Roland XPS-10X: 61 teclas, de C2 a C7 (36 brancas + 25 pretas).
+  // Todas as teclas são desenhadas no mesmo painel; não limitar a três oitavas.
+  const whiteCount = 36;
+  const whiteW = kw / whiteCount;
+
+  // A altura das teclas vem da largura (proporção realista), e não da altura do canvas.
+  // Assim o teclado não fica esticado para cima quando o espaço disponível é alto.
+  const regionTop = pad + Math.round(h * 0.16);
+  const regionH = h - regionTop - pad - Math.round(h * 0.08);
+  const maxKeyH = Math.max(40, regionH - innerPad * 2);
+  const minKeyH = Math.min(maxKeyH, input.minKeyHeight ?? 0);
+  const kh = Math.max(minKeyH, Math.min(whiteW * KEY_ASPECT, maxKeyH));
+  const wellH = kh + innerPad * 2;
+  const wellY = regionTop + (regionH - wellH) / 2;
   round(ctx, wellX, wellY, wellW, wellH, 18);
   ctx.fillStyle = "#0c0c0f";
   ctx.fill();
@@ -100,15 +120,7 @@ export function paintKeyboard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   drawWheel(ctx, hits, "pitch", pad + 8, wheelY, wheelW, wheelH, (input.stage.pitch + 8192) / 16383);
   drawWheel(ctx, hits, "mod", pad + 12 + wheelW, wheelY, wheelW, wheelH, input.stage.mod / 127);
 
-  const innerPad = 10;
-  const kx = wellX + innerPad;
   const ky = wellY + innerPad;
-  const kw = wellW - innerPad * 2;
-  const kh = wellH - innerPad * 2;
-  // Roland XPS-10X: 61 teclas, de C2 a C7 (36 brancas + 25 pretas).
-  // Todas as teclas são desenhadas no mesmo painel; não limitar a três oitavas.
-  const whiteCount = 36;
-  const whiteW = kw / whiteCount;
   const blackW = whiteW * 0.62;
   const blackH = kh * 0.62;
 
@@ -129,7 +141,7 @@ export function paintKeyboard(ctx: CanvasRenderingContext2D, w: number, h: numbe
       grad.addColorStop(0.45, "#2a2a30");
       grad.addColorStop(1, "#1a1a1e");
     }
-    round(ctx, x, y, whiteW - 2, keyH, 6);
+    round(ctx, x, y, whiteW - 2, keyH, Math.min(6, whiteW * 0.25));
     ctx.fillStyle = grad;
     ctx.fill();
     if (pressed) {
@@ -158,7 +170,7 @@ export function paintKeyboard(ctx: CanvasRenderingContext2D, w: number, h: numbe
       grad.addColorStop(0, "#1a1a1e");
       grad.addColorStop(1, "#050506");
     }
-    round(ctx, x, y, blackW, hKey, 4);
+    round(ctx, x, y, blackW, hKey, Math.min(4, blackW * 0.25));
     ctx.fillStyle = grad;
     ctx.fill();
     if (pressed) {
