@@ -30,8 +30,20 @@ function downloadBlob(blob: Blob, name: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
+  link.rel = "noopener";
+  link.style.display = "none";
+  // O link precisa estar no documento para o Chrome do Android iniciar o download.
+  document.body.appendChild(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  link.remove();
+  // Arquivos grandes (MP4) levam mais tempo para ser gravados: não revogar cedo demais.
+  setTimeout(() => URL.revokeObjectURL(url), 120_000);
+}
+
+interface ReadyVideo {
+  url: string;
+  name: string;
+  file: File;
 }
 
 export function MidiStudio() {
@@ -45,6 +57,7 @@ export function MidiStudio() {
   const [rate, setRate] = useState(1);
   const [message, setMessage] = useState("");
   const [exporting, setExporting] = useState(0);
+  const [readyVideo, setReadyVideo] = useState<ReadyVideo | null>(null);
   const [videoSize, setVideoSize] = useState<"720" | "1080">("720");
   const [videoFps, setVideoFps] = useState<30 | 60>(30);
   const [videoAspect, setVideoAspect] = useState<"16:9" | "9:16">("16:9");
@@ -56,6 +69,20 @@ export function MidiStudio() {
   const wheelAt = useRef(0);
   const rangePlay = useRef(false);
   const active = takes.find((take) => take.id === activeId) ?? null;
+
+  useEffect(() => {
+    return () => {
+      if (readyVideo) URL.revokeObjectURL(readyVideo.url);
+    };
+  }, [readyVideo]);
+
+  const shareVideo = async (video: ReadyVideo) => {
+    try {
+      await navigator.share({ files: [video.file], title: video.name });
+    } catch {
+      /* cancelado ou indisponível: o botão Baixar continua valendo */
+    }
+  };
 
   const reload = async () => {
     const rows = await db.allTakes();
@@ -108,6 +135,7 @@ export function MidiStudio() {
         clock: player && active ? clock : formatClock(live.elapsedMs),
         title: active?.name || "MIDI Studio",
         device: live.deviceName,
+        minKeyHeight: Math.round(84 * dpr),
       });
       frame = requestAnimationFrame(draw);
     };
@@ -181,6 +209,7 @@ export function MidiStudio() {
     const width = videoAspect === "16:9" ? Math.round((height * 16) / 9) : Math.round((height * 9) / 16);
     const longSide = videoAspect === "16:9" ? width : height;
     const shortSide = videoAspect === "16:9" ? height : width;
+    setReadyVideo(null);
     setExporting(0.01);
     try {
       const blob = await renderPerformanceMp4({
@@ -195,17 +224,10 @@ export function MidiStudio() {
       });
       const name = `${take.name}${ranged ? "-trecho" : ""}.mp4`;
       const file = new File([blob], name, { type: "video/mp4" });
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: name });
-          setMessage("Vídeo MP4 pronto para o CapCut. Ele não tem áudio: sincronize a imagem com a sua gravação de som.");
-          return;
-        } catch {
-          /* user cancelled or share failed */
-        }
-      }
-      downloadBlob(blob, name);
-      setMessage("Vídeo MP4 baixado, sem áudio, com as teclas no tempo do MIDI. Abra no CapCut e alinhe com o som.");
+      // A renderização demora e o "gesto" do toque já expirou: por isso não chamamos navigator.share aqui.
+      // O vídeo fica pronto e o botão "Baixar MP4" (um toque novo) garante o download.
+      setReadyVideo({ url: URL.createObjectURL(blob), name, file });
+      setMessage("MP4 pronto! Toque em “Baixar MP4” logo abaixo. Ele não tem áudio: sincronize a imagem com a sua gravação no CapCut.");
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Não foi possível gerar o MP4.");
     } finally {
@@ -305,7 +327,8 @@ export function MidiStudio() {
 
       <canvas
         ref={canvasRef}
-        className="mt-4 h-56 w-full touch-none rounded-card md:h-72"
+        className="mt-4 w-full touch-none rounded-card"
+        style={{ aspectRatio: "4 / 1", minHeight: 150, maxHeight: 320 }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -478,6 +501,23 @@ export function MidiStudio() {
               {exporting > 0 ? `Vídeo ${Math.round(exporting * 100)}%` : "Exportar MP4"}
             </button>
           </div>
+          {readyVideo && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3">
+              <a
+                href={readyVideo.url}
+                download={readyVideo.name}
+                className="inline-flex h-11 items-center rounded-2xl bg-blue px-4 text-sm font-semibold text-white"
+              >
+                Baixar MP4
+              </a>
+              {typeof navigator !== "undefined" && navigator.canShare?.({ files: [readyVideo.file] }) && (
+                <button type="button" className="h-11 rounded-2xl bg-surface px-4 text-sm font-semibold" onClick={() => void shareVideo(readyVideo)}>
+                  Compartilhar (CapCut)
+                </button>
+              )}
+              <span className="text-xs text-muted">{readyVideo.name}</span>
+            </div>
+          )}
         </section>
       )}
 
