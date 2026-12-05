@@ -14,6 +14,36 @@ export interface VideoRequest {
   onProgress?: (ratio: number) => void;
 }
 
+/** Nível H.264 conforme a taxa de macroblocos (largura × altura × fps). */
+function avcLevelHex(width: number, height: number, fps: number): string {
+  const macroblocksPerSecond = Math.ceil(width / 16) * Math.ceil(height / 16) * fps;
+  if (macroblocksPerSecond <= 108_000) return "1f"; // 3.1 (720p30)
+  if (macroblocksPerSecond <= 245_760) return "28"; // 4.0 (720p60 / 1080p30)
+  return "2a"; // 4.2 (1080p60)
+}
+
+async function pickEncoderConfig(width: number, height: number, fps: number, bitrate: number): Promise<VideoEncoderConfig> {
+  const level = avcLevelHex(width, height, fps);
+  const profiles = ["4200", "4d00", "6400"]; // baseline, main, high
+  for (const profile of profiles) {
+    const config: VideoEncoderConfig = {
+      codec: `avc1.${profile}${level}`,
+      width,
+      height,
+      bitrate,
+      framerate: fps,
+      avc: { format: "avc" },
+    };
+    try {
+      const support = await VideoEncoder.isConfigSupported(config);
+      if (support.supported && support.config) return { ...config, ...support.config, avc: { format: "avc" } };
+    } catch {
+      /* tenta o próximo perfil */
+    }
+  }
+  throw new Error("Este aparelho não suporta gerar MP4 nessa resolução. Tente 720p e 30 fps.");
+}
+
 export async function renderPerformanceMp4(request: VideoRequest): Promise<Blob> {
   if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
     throw new Error("Este navegador não gera MP4 em segundo plano. Use o aplicativo Android ou um Chrome atual.");
@@ -39,15 +69,7 @@ export async function renderPerformanceMp4(request: VideoRequest): Promise<Blob>
       encoderError = reason instanceof Error ? reason : new Error(String(reason));
     },
   });
-  encoder.configure({
-    codec: "avc1.42001f",
-    width,
-    height,
-    bitrate: width >= 1920 ? 8_000_000 : 4_000_000,
-    framerate: request.fps,
-    avc: { format: "avc" },
-    latencyMode: "quality",
-  });
+  encoder.configure(await pickEncoderConfig(width, height, request.fps, width >= 1920 ? 8_000_000 : 4_000_000));
   const player = new TakePlayer(request.events, request.durationMs, request.mode);
   const into = blankStage();
   const frames = Math.max(1, Math.round((request.durationMs / 1000) * request.fps));
@@ -64,6 +86,11 @@ export async function renderPerformanceMp4(request: VideoRequest): Promise<Blob>
       title: request.title,
       device: "XPS MIDI",
     });
+    // Espera o encoder esvaziar a fila: sem isso, vídeos longos enchem a memória e o arquivo final falha.
+    while (encoder.encodeQueueSize > 10) {
+      if (encoderError) throw encoderError;
+      await new Promise((resolve) => setTimeout(resolve, 8));
+    }
     const videoFrame = new VideoFrame(canvas, { timestamp: Math.round((frame * 1_000_000) / request.fps) });
     encoder.encode(videoFrame, { keyFrame: frame % (request.fps * 2) === 0 });
     videoFrame.close();
